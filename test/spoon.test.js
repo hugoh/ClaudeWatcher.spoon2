@@ -7,6 +7,7 @@ const ORANGE = "#FF9500";
 const GREY = "#8E8E93";
 const GHOSTTY = "com.mitchellh.ghostty";
 const FAILURE = { exitCode: 1 };
+const CLAUDE = "/Users/mock/.local/bin/claude";
 
 const session = (pid, status, extra = {}) => ({
   pid,
@@ -22,6 +23,7 @@ const waiting = (pid, waitingFor = "permission prompt") =>
 
 function setup(t, sessions = []) {
   const { hs, ctl } = createHs();
+  ctl.files.set(CLAUDE, "");
   const claude = { sessions, result: null, processes: "" };
   ctl.respondToTasks(({ launchPath }) => {
     if (launchPath === "/bin/ps") return { stdout: claude.processes };
@@ -193,6 +195,33 @@ test("a failed listing is shown as unknown, warned about once, and recovers", as
   assert.deepEqual(shown(), ["✻ 1", null]);
 });
 
+test("shows nothing where Claude is not installed, warns once, and notices it later", async (t) => {
+  const { ctl, spoon, start, shown, listings } = setup(t, [session(1, "idle")]);
+  const warn = t.mock.method(console, "warn", () => {});
+  ctl.files.delete(CLAUDE);
+  await start();
+  await ctl.advance(spoon.pollInterval * 2);
+  assert.equal(shown(), null);
+  assert.equal(listings(), 0);
+  assert.equal(warn.mock.callCount(), 1);
+  assert.ok(warn.mock.calls[0].arguments[0].includes(CLAUDE));
+  ctl.files.set(CLAUDE, "");
+  await ctl.advance(spoon.pollInterval);
+  assert.deepEqual(shown(), ["✻ 1", null]);
+});
+
+test("goes when Claude is uninstalled, even after a failed listing", async (t) => {
+  const { ctl, claude, spoon, start, shown } = setup(t, [session(1, "idle")]);
+  t.mock.method(console, "warn", () => {});
+  await start();
+  claude.result = FAILURE;
+  await ctl.advance(spoon.pollInterval);
+  assert.deepEqual(shown(), ["✻ ?", GREY]);
+  ctl.files.delete(CLAUDE);
+  await ctl.advance(spoon.pollInterval);
+  assert.equal(shown(), null);
+});
+
 test("the menu groups the sessions: waiting, busy, then idle", async (t) => {
   const { start, menu } = setup(t, [
     session(1, "idle"),
@@ -335,6 +364,7 @@ test("notifies once when a session starts waiting, not for those found waiting",
 test("runs the configured claude and watches the configured directory", async (t) => {
   const { ctl, spoon, start } = setup(t);
   spoon.claudePath = "~/bin/claude";
+  ctl.files.set("/Users/mock/bin/claude", "");
   spoon.sessionsDir = "/elsewhere";
   await start();
   assert.equal(ctl.tasks[0].launchPath, "/Users/mock/bin/claude");

@@ -5,7 +5,7 @@ they are waiting, busy or idle. Nothing is there while no Claude is running.
 
 | Menu bar | Means |
 | --- | --- |
-| nothing | no Claude session is running |
+| nothing | no Claude session is running, or there is no Claude at `claudePath` (the console says so) |
 | grey `✻ 3` | three sessions, all busy |
 | `✻ 3` | three sessions, at least one idle |
 | orange `✻ 3!` | three sessions, at least one waiting for a permission or an answer |
