@@ -48,6 +48,7 @@ const HEADINGS = { waiting: "Waiting for you", busy: "Busy", idle: "Idle" };
 /** @type {Session[]} */
 let sessions = [];
 let failed = false;
+let missing = false;
 let listedOnce = false;
 let listing = false;
 let listAgain = false;
@@ -204,14 +205,27 @@ function listingFailed(error) {
   failed = true;
 }
 
+/** @param {string} path */
+function claudeMissing(path) {
+  if (!missing)
+    log.warn(`no Claude at ${path}: if it is elsewhere, set claudePath`);
+  missing = true;
+  failed = false;
+  sessions = [];
+}
+
 async function list() {
   const current = run;
+  const claude = expand(ClaudeWatcher.claudePath);
+  if (!hs.fs.exists(claude)) {
+    claudeMissing(claude);
+    return render();
+  }
+  missing = false;
   try {
-    const { stdout } = await hs.task.runAsync(
-      expand(ClaudeWatcher.claudePath),
-      ["agents", "--json"],
-      { timeout: COMMAND_TIMEOUT },
-    );
+    const { stdout } = await hs.task.runAsync(claude, ["agents", "--json"], {
+      timeout: COMMAND_TIMEOUT,
+    });
     if (current !== run) return;
     const previous = sessions;
     sessions = JSON.parse(stdout).map(toSession);
@@ -292,6 +306,7 @@ const ClaudeWatcher = {
     menuBarItem.destroy();
     sessions = [];
     failed = false;
+    missing = false;
     listedOnce = false;
     listing = false;
     listAgain = false;
