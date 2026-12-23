@@ -1,0 +1,40 @@
+[tools]
+hk = "2.16.0"
+uv = "0.13.14"
+jactionlint = "2.7.1"
+pinact = "5.0.2"
+ghalint = "1.6.0"
+gitleaks = "8.30.1"
+typos = "1.53.0"
+rumdl = "0.4.2"
+biome = "2.6.10"
+tombi = "1.12.0"
+"github:owenlamont/ryl" = "0.30.0"
+node = "26.15.0"
+
+[tasks.test]
+description = "Type-check, build the docs and run the tests"
+run = """
+set -eu
+npm ci --silent
+npx --no hs2-spoon lint
+npx --no tsc
+npx --no hs2-spoon docs
+node --test
+"""
+
+[tasks.package]
+description = "Build ClaudeWatcher.spoon2.zip, stamped with $VERSION"
+run = """
+set -eu
+npm ci --silent
+npx --no hs2-spoon package
+"""
+
+[tasks.pages-build]
+description = "Build docs/index.html"
+run = """
+set -eu
+npm ci --silent
+npx --no hs2-spoon docs
+"""
