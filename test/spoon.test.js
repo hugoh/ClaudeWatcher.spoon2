@@ -393,3 +393,9 @@ test("starting twice leaks nothing", async (t) => {
   assert.equal(ctl.menubarItems.filter((r) => !r.destroyed).length, 1);
   assert.equal(ctl.pathWatchers.filter((w) => w.running).length, 1);
 });
+
+test("names its menu bar item, so that macOS keeps its position", (t) => {
+  const { ctl, spoon } = setup(t);
+  spoon.start();
+  assert.equal(ctl.menubarItems.at(-1).autosaveName, "ClaudeWatcher");
+});

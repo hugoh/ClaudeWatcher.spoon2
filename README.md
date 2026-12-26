@@ -21,8 +21,7 @@ tmux.
 It needs no Claude Code hooks: it runs `claude agents --json` when a file in `~/.claude/sessions` changes, and every
 30 seconds.
 
-Hammerspoon 2 cannot name a menu bar item, so macOS tells them apart by the order they are created in. The position can
-change when Spoons that add menu bar items are added, removed or started in another order.
+The menu bar item stays where you ⌘-drag it, across reloads and restarts. ClaudeWatcher needs Hammerspoon 2 2.0.0 or later.
 
 ## Install
 

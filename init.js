@@ -60,7 +60,7 @@ let timer = null;
 let watcher = null;
 
 const log = createLog(name);
-const menuBarItem = createMenuBarItem((item) => item.setMenu(menu));
+const menuBarItem = createMenuBarItem(name, (item) => item.setMenu(menu));
 
 /** @param {string} path */
 const expand = (path) => path.replace(/^~(?=\/)/, hs.fs.homeDirectory());
