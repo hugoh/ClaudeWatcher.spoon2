@@ -3,5 +3,5 @@
   "author": "Hugo Haas",
   "version": "0.0.0",
   "description": "Claude Code sessions in the menu bar: waiting, busy or idle",
-  "minimumHSVersion": "2.0.0-rc.2"
+  "minimumHSVersion": "2.0.0"
 }
